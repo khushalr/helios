@@ -32,3 +32,14 @@ No validated trading edge, live trades or profitability is claimed. The one-day 
 ## Backtest research update
 
 Run `python backtest.py optical` for a real chronological holdout: ridge MAE 0.125 V vs persistence 0.105 V at 5 minutes; 0.191 V vs 0.176 V at 15 minutes. Ridge underperforms. This forecasts local photovoltage, not electricity prices. `python backtest.py market --prices prices.csv --forecasts forecasts.csv` implements daily expanding-window spread forecasts using pre-gate forecast vintages and a non-solar baseline. Historical market inputs have not been retrieved, and market performance is unmeasured. See [data contract and protocol](docs/market_data.md).
+
+## Download and benchmark actual market prices
+
+Use [Actions → IESO price research](https://github.com/khushalr/helios/actions/workflows/ieso-research.yml) → **Run workflow**, or run locally:
+
+```bash
+pip install -r requirements-market.txt
+python ieso_prices.py --start 2026-11-01 --end 2026-12-01
+```
+
+The open-source [gridstatus IESO client](https://opensource.gridstatus.io/en/latest/autoapi/gridstatus/ieso/) obtains actual archived virtual-zonal prices. The downloader retains raw reports as parsed CSVs, selects the Toronto virtual zone, validates unique aligned timestamps and requires twelve complete 5-minute RT intervals per DA delivery hour. A seasonal spread median uses only previously delivered hours after an assumed three-day label delay; it is compared against a zero-spread/no-trade baseline. The archive values may include revisions, so this is **not a fully vintage-verified backtest**. Settlement assumes cleared quantities and illustrative fees, not live execution. No photometer or solar forecast is used in this price-only benchmark. A manual GitHub Actions run can retrieve and evaluate data in a network-enabled runner and save coverage, raw prices, predictions, and metrics as a downloadable artifact. The live retrieval and new benchmark are not yet validated end-to-end.
