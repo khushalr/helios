@@ -28,3 +28,7 @@ Future work should join regional generation, weather forecast vintages, demand a
 Required columns: delivery_start, gate_close, issued_at (timezone-qualified ISO 8601), da_cad_mwh, rt_cad_mwh, forecast_spread, baseline_spread (CAD/MWh). Each row is a unique delivery hour in one virtual zone; RT must be aggregated to the applicable settlement interval. The evaluator compares forecasts with a baseline and computes hypothetical spread settlements net of assumed costs, assuming cleared quantities. It does not model bid acceptance, collateral or all market fees. Walk-forward out-of-sample research with real vintage-aligned data remains necessary.
 
 No validated trading edge, live trades or profitability is claimed. The one-day optical data establish acquisition and qualitative monitoring only. Course materials and the student report are excluded.
+
+## Backtest research update
+
+Run `python backtest.py optical` for a real chronological holdout: ridge MAE 0.125 V vs persistence 0.105 V at 5 minutes; 0.191 V vs 0.176 V at 15 minutes. Ridge underperforms. This forecasts local photovoltage, not electricity prices. `python backtest.py market --prices prices.csv --forecasts forecasts.csv` implements daily expanding-window spread forecasts using pre-gate forecast vintages and a non-solar baseline. Historical market inputs have not been retrieved, and market performance is unmeasured. See [data contract and protocol](docs/market_data.md).
