@@ -1,0 +1,36 @@
+name: IESO price research
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: First delivery date (fixed EST)
+        required: true
+        default: '2026-11-01'
+      end:
+        description: End date exclusive (fixed EST)
+        required: true
+        default: '2026-12-01'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-market.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Retrieve and score archived prices
+        env:
+          START_DATE: ${{ inputs.start }}
+          END_DATE: ${{ inputs.end }}
+        run: python ieso_prices.py --start "$START_DATE" --end "$END_DATE" --out outputs/ieso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ieso-price-research
+          path: outputs/ieso/
+          if-no-files-found: warn
