@@ -1,0 +1,30 @@
+# Helios | Optical signals for power-market research
+
+Helios is a dual-LED photometer and quantitative electricity-market research prototype. It explores whether local optical measurements can add information to solar generation forecasts and eventually to day-ahead versus real-time power price forecasts.
+
+## Measured data
+On 7 December 2026 in Toronto, the instrument recorded 3,533 paired ten-second averaged voltages, including 18 final covered readings. Blue LED on A0, red on A1. The approximate clock anchor is 07:23 EST; raw Arduino elapsed time is retained. The amplifier was not successfully validated, so data were acquired directly from the photovoltaic LEDs. Voltages are not calibrated irradiance; the covered readings were elevated and variable. No market prices or generation labels are included.
+
+## Reproduce
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python helios.py analyze
+python helios.py scenario
+python -m unittest discover -s tests -v
+```
+
+The Arduino acquisition reproduction is in `firmware/Helios/Helios.ino`. The raw log is in `data/daylight_data.txt`. The analysis produces observations, trailing optical features, summary statistics and plots in `outputs/`. The scenario command generates explicitly hypothetical supply-stack sensitivity, not actual market prices or returns.
+
+## Power-market research
+Inspired by [Power 2026](https://power2026.ai/), the hypothesis is that solar forecast shortfalls can increase residual demand and move the marginal supply offer up the merit order, all else equal. Network constraints, outages, imports, storage, commitment and demand errors can change or reverse this relationship. The supply stack in this project is fictional, not fitted to Ontario.
+
+Future work should join regional generation, weather forecast vintages, demand and same-zone settlement prices from [IESO market data](https://www.ieso.ca/en/Market-Data) and [Ontario market prices](https://www.ieso.ca/en/Power-Data/Price-Overview/Ontario-Market-Prices). A day-ahead virtual purchase has positive exposure to RT minus DA; a virtual sale has opposite exposure. Forecasts must be available before the applicable gate closure. Same-day optical observations cannot retrospectively inform prior-day bids.
+
+### Paper-settlement evaluation
+`python helios.py evaluate --input forecasts.csv --out paper_results`
+
+Required columns: delivery_start, gate_close, issued_at (timezone-qualified ISO 8601), da_cad_mwh, rt_cad_mwh, forecast_spread, baseline_spread (CAD/MWh). Each row is a unique delivery hour in one virtual zone; RT must be aggregated to the applicable settlement interval. The evaluator compares forecasts with a baseline and computes hypothetical spread settlements net of assumed costs, assuming cleared quantities. It does not model bid acceptance, collateral or all market fees. Walk-forward out-of-sample research with real vintage-aligned data remains necessary.
+
+No validated trading edge, live trades or profitability is claimed. The one-day optical data establish acquisition and qualitative monitoring only. Course materials and the student report are excluded.
